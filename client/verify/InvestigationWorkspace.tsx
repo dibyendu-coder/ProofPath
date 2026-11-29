@@ -349,12 +349,12 @@ export function InvestigationWorkspace() {
             </h2>
             <p>
               Choose one source at a time. Your entries stay here while you
-              switch methods. Nothing is stored permanently during this phase.
+              switch methods. Refreshing or leaving clears this browser view.
             </p>
             <div className="workspace__aside-rule">
               <span>Receive</span>
               <span>Prepare</span>
-              <span>Examine later</span>
+              <span>Review</span>
             </div>
           </div>
           <form className="intake-form" onSubmit={submit} noValidate>
@@ -429,9 +429,9 @@ export function InvestigationWorkspace() {
             )}
             <div className="intake-form__bottom">
               <p>
-                Source preparation only.
+                Source preparation first.
                 <br />
-                No risk assessment is performed yet.
+                Review the text before choosing AI analysis.
               </p>
               <div>
                 {busy && (

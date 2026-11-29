@@ -6,9 +6,9 @@
 
 <kbd>React</kbd> <kbd>TypeScript</kbd> <kbd>Vite</kbd> <kbd>Node.js</kbd> <kbd>Groq</kbd> <kbd>Vitest</kbd>
 
-[Product walkthrough](#product-showcase) · [How it works](#how-it-works) · [Architecture](#system-architecture) · [Run locally](#getting-started) · [Limitations](#important-limitations)
+**[Try the live application](https://proofpath.embarko.app)** · [Product walkthrough](#product-showcase) · [Fictional demo source](docs/demo/fictional-internship.txt) · [Architecture](#system-architecture) · [Run locally](#getting-started) · [Limitations](#important-limitations)
 
-> **Fictional demonstration:** The screenshots below use one invented Nexora Technologies internship message. One report was generated through the live Groq integration; subsequent browser views reused that saved result for the same source. Its **39 / 100 · Caution advised** index and three supported findings are the application's actual output for that run, not an edited score or a claim about a real employer.
+> **Fictional demonstration:** The investigation screenshots below use [one invented Nexora Technologies internship message](docs/demo/fictional-internship.txt). One report was generated through the live Groq integration; subsequent browser views reused that in-memory result for the same source. Its **39 / 100 · Caution advised** index and three supported findings are the application's actual output for that historical run, not a fixed outcome or a claim about a real employer. The empty intake screen was captured from the current v7 application.
 
 ## The problem
 
@@ -26,7 +26,7 @@ It identifies warning signs in supplied material. It does **not** verify an orga
 
 Start with pasted text, a public URL, a screenshot, or a text-based PDF. Each method has its own preparation and limits.
 
-![The actual ProofPath intake screen showing text, URL, screenshot, and PDF options](docs/assets/screenshots/02-intake.webp)
+![The current ProofPath intake screen showing text, URL, screenshot, and PDF options](docs/assets/screenshots/02-intake.png)
 
 ### 02 — Review the original evidence
 
@@ -122,7 +122,8 @@ flowchart LR
     Intake["POST /api/intake"]
     Text["Text normalization"]
     URL["Guarded URL retrieval"]
-    OCR["Isolated OCR worker"]
+    Raster["Isolated Sharp raster worker"]
+    OCR["Isolated Tesseract OCR worker"]
     PDF["Isolated PDF extraction worker"]
     Analyze["POST /api/analyze"]
     Schema["Structured output validation"]
@@ -133,7 +134,8 @@ flowchart LR
   UI --> Intake
   Intake --> Text
   Intake --> URL
-  Intake --> OCR
+  Intake --> Raster
+  Raster --> OCR
   Intake --> PDF
   Text --> UI
   URL --> UI
@@ -172,7 +174,7 @@ Node.js **20.19+** and npm **10+**. Node 22 is recommended. A Groq API key is re
 ```bash
 git clone https://github.com/dibyendu-coder/ProofPath.git
 cd ProofPath
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -245,18 +247,20 @@ scripts/             Local report-generation and PDF-audit helpers
 
 ## Roadmap
 
-| Work                                   | Status                                     |
-| -------------------------------------- | ------------------------------------------ |
-| Foundation and editorial landing page  | Deployed                                   |
-| Universal intake and source processing | Deployed                                   |
-| Evidence-linked AI investigation       | Deployed; real Groq analysis checked       |
-| Interactive evidence graph             | Deployed                                   |
-| Intelligent verification assistant     | Deployed                                   |
-| Privacy-configured report exports      | Deployed; PDF and JSON downloads checked   |
-| Production hardening and deployment    | Deployed; OCR reliability repair in review |
-| Final competition polish               | Upcoming                                   |
+| Work                                   | Status                                        |
+| -------------------------------------- | --------------------------------------------- |
+| Foundation and editorial landing page  | Deployed                                      |
+| Universal intake and source processing | Deployed                                      |
+| Evidence-linked AI investigation       | Deployed; real Groq analysis checked          |
+| Interactive evidence graph             | Deployed                                      |
+| Intelligent verification assistant     | Deployed                                      |
+| Privacy-configured report exports      | Deployed; PDF and JSON downloads checked      |
+| Production hardening and deployment    | Deployed; bounded v7 extraction checks passed |
+| Final competition polish               | Demo and submission materials prepared        |
 
 Details and phase numbers are in the [roadmap](docs/roadmap.md).
+
+For a live demonstration, use the [fictional source and walkthrough](docs/demo/walkthrough.md). Judge-facing summaries, a timed script, limitations, and a submission checklist are in [docs/submission](docs/submission/project-overview.md). The final browser journey and any event-specific requirements still need manual confirmation.
 
 ## Important limitations
 

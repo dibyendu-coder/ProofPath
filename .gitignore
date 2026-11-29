@@ -7,4 +7,5 @@ coverage/
 !.env.example
 .DS_Store
 .phase8-1-app.tar.gz
+.phase9-app.tar.gz
 artifacts/phase8-1/

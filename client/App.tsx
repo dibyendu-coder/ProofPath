@@ -149,9 +149,9 @@ function LandingPage() {
                 can be checked.
               </h2>
               <p className="evidence-section__copy">
-                A credible assessment should show its working: what the message
-                claims, what an independent source confirms, and what remains
-                unknown.
+                A useful assessment should show its working: what the message
+                claims, which exact words support a warning sign, and what
+                remains unconfirmed.
               </p>
             </div>
             <EvidenceGraph />
@@ -172,10 +172,10 @@ function LandingPage() {
             </h2>
             <div>
               <p>
-                ProofPath is being built to help you examine evidence and ask
-                better questions. No tool can guarantee that an opportunity is
-                safe. Pause, verify with the organization directly, and decide
-                with a clearer picture.
+                ProofPath helps you examine the source, follow warning signs,
+                and ask better questions. No tool can guarantee that an
+                opportunity is safe. Pause, verify with the organization
+                directly, and decide with a clearer picture.
               </p>
               <a className="decision-cta" href="/verify">
                 <span className="decision-cta__index">04 / Continue</span>

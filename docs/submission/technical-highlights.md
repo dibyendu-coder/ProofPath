@@ -1,0 +1,12 @@
+# Technical highlights
+
+- **Guarded source retrieval:** URL intake rejects unsafe destinations, validates DNS answers, pins a validated address, rechecks redirects, and bounds time and response size. Retrieved text remains an unverified source claim.
+- **Bounded document processing:** Screenshot OCR uses short-lived, sequential Sharp and Tesseract workers with input, pixel, time, and sampled memory limits. PDF text extraction runs in a separate bounded worker. Image-only scanned PDFs are not extracted.
+- **Controlled AI boundary:** Only text explicitly reviewed and confirmed by the user is sent to Groq. The server holds the key, requests structured output, validates it with Zod, and returns sanitized errors without a synthetic analysis fallback.
+- **Evidence validation and scoring:** Findings require an exact quotation in the reviewed text. Unsupported or duplicate evidence is removed; cautious explanations are generated from retained evidence. Code calculates the warning-sign index using category, severity, and uncertainty weights. This does not prove the interpretation is correct.
+- **Inspectable relationships:** A lightweight, accessible React and SVG graph builds from the validated report. Node selection exposes source spans, uncertainty, and linked verification actions; relationships do not imply independent confirmation.
+- **Verification workflow:** Deterministic templates produce neutral questions and action criteria. Notes, copied drafts, and progress remain in browser memory, and completion does not change the risk index.
+- **Private reports:** A validated snapshot drives client-side PDF and JSON exports. Privacy controls omit several sensitive sections by default and support best-effort redaction. The optional SHA-256 payload fingerprint helps compare a report with a trusted original; it is not a signature.
+- **Constrained deployment:** One Node service serves the React app and API on Embarko. The v6 bounded production run processed text, URL, screenshot, PDF, and a valid 12 MP image, plus a real Groq analysis. OCR workers sampled 137–154 MiB during that run; exact container peak memory and sustained-load behavior were not measured.
+
+See the [architecture diagram](../../README.md#system-architecture), [deployment evidence](../deployment.md), and [limitations](limitations.md). The application uses React, strict TypeScript, Vite, Tailwind CSS, Node HTTP, Zod, Sharp, Tesseract.js, PDF.js, Groq, pdf-lib, Vitest, ESLint, and Prettier. No database or account system is present.

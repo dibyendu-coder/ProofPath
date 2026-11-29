@@ -254,7 +254,7 @@ export function FileSourceInput({
       <p className="source-field__note">
         {type === 'image'
           ? 'PNG, JPEG or WebP · up to 5 MB. English OCR extracts readable text; check every detail against the screenshot.'
-          : 'Text-based PDF · up to 10 MB, 15 pages and 20,000 extracted characters. Scans need OCR, which is not available yet.'}
+          : 'Text-based PDF · up to 10 MB, 15 pages and 20,000 extracted characters. Image-only scanned PDFs are unsupported; submit a clear screenshot of one page if relevant.'}
       </p>
     </div>
   );
