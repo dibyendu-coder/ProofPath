@@ -1,4 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import {
   createServer,
   type IncomingMessage,
@@ -19,7 +20,37 @@ const contentTypes: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
+  '.webp': 'image/webp',
 };
+
+const policy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+function apiFailure(
+  response: ServerResponse,
+  status: number,
+  code: string,
+  message: string,
+  headers: Record<string, string> = {},
+) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...headers,
+  });
+  response.end(JSON.stringify({ status: 'failed', code, message }));
+}
 
 export function createApp(
   clientDirectory: string,
@@ -28,7 +59,43 @@ export function createApp(
 ) {
   const server = createServer(
     async (request: IncomingMessage, response: ServerResponse) => {
-      const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+      const requestId = randomUUID();
+      const started = performance.now();
+      response.setHeader('X-Request-ID', requestId);
+      response.setHeader('X-Content-Type-Options', 'nosniff');
+      response.setHeader('Referrer-Policy', 'no-referrer');
+      response.setHeader('X-Frame-Options', 'DENY');
+      response.setHeader('Content-Security-Policy', policy);
+      response.setHeader(
+        'Permissions-Policy',
+        'camera=(), microphone=(), geolocation=()',
+      );
+      let pathname: string;
+      try {
+        pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+      } catch {
+        response.writeHead(400);
+        response.end();
+        return;
+      }
+      if (process.env.NODE_ENV === 'production' && pathname.startsWith('/api/'))
+        response.once('finish', () => {
+          const route = ['/api/intake', '/api/analyze', '/api/health'].includes(
+            pathname,
+          )
+            ? pathname
+            : 'unknown_api';
+          console.info(
+            JSON.stringify({
+              event: 'http',
+              requestId,
+              route,
+              method: request.method,
+              status: response.statusCode,
+              durationMs: Math.round(performance.now() - started),
+            }),
+          );
+        });
 
       if (pathname === '/api/intake') {
         try {
@@ -48,12 +115,32 @@ export function createApp(
         return;
       }
 
-      if (pathname === '/api/health' && request.method === 'GET') {
-        const payload: HealthResponse = { status: 'ok' };
-        response.writeHead(200, {
-          'Content-Type': 'application/json; charset=utf-8',
-        });
-        response.end(JSON.stringify(payload));
+      if (pathname === '/api/health') {
+        if (request.method === 'GET') {
+          const payload: HealthResponse = { status: 'ok' };
+          response.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          response.end(JSON.stringify(payload));
+        } else
+          apiFailure(
+            response,
+            405,
+            'method_not_allowed',
+            'Use GET for the health check.',
+            { Allow: 'GET' },
+          );
+        return;
+      }
+
+      if (pathname.startsWith('/api/')) {
+        apiFailure(
+          response,
+          404,
+          'not_found',
+          'This API route does not exist.',
+        );
         return;
       }
 
@@ -65,7 +152,12 @@ export function createApp(
 
       const isPage =
         pathname === '/' || pathname === '/verify' || pathname === '/verify/';
-      if (!isPage && !pathname.startsWith('/assets/')) {
+      if (
+        !isPage &&
+        !pathname.startsWith('/assets/') &&
+        pathname !== '/favicon.svg' &&
+        pathname !== '/og-proofpath.webp'
+      ) {
         response.writeHead(404);
         response.end();
         return;
@@ -98,6 +190,9 @@ export function createApp(
         response.writeHead(200, {
           'Content-Type':
             contentTypes[extname(filePath)] ?? 'application/octet-stream',
+          'Cache-Control': pathname.startsWith('/assets/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-store',
         });
         response.end(request.method === 'HEAD' ? undefined : body);
       } catch {

@@ -27,9 +27,26 @@ describe('HTTP foundation', () => {
     const health = await fetch(`${base}/api/health`);
     expect(health.status).toBe(200);
     expect(await health.json()).toEqual({ status: 'ok' });
+    expect(health.headers.get('cache-control')).toBe('no-store');
+    expect(health.headers.get('x-request-id')).toBeTruthy();
+    expect(health.headers.get('content-security-policy')).toContain(
+      "default-src 'self'",
+    );
+    expect(health.headers.get('x-frame-options')).toBe('DENY');
 
     const unknown = await fetch(`${base}/api/analysis`);
     expect(unknown.status).toBe(404);
+    expect(await unknown.json()).toMatchObject({
+      status: 'failed',
+      code: 'not_found',
+    });
+
+    const healthPost = await fetch(`${base}/api/health`, { method: 'POST' });
+    expect(healthPost.status).toBe(405);
+    expect(healthPost.headers.get('allow')).toBe('GET');
+    expect(await healthPost.json()).toMatchObject({
+      code: 'method_not_allowed',
+    });
   });
 
   it('serves the honest verification placeholder route', async () => {
@@ -50,6 +67,7 @@ describe('HTTP foundation', () => {
       const response = await fetch(`http://127.0.0.1:${address.port}/verify`);
       expect(response.status).toBe(200);
       expect(await response.text()).toContain('<title>ProofPath</title>');
+      expect(response.headers.get('cache-control')).toBe('no-store');
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

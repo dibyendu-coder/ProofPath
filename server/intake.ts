@@ -92,7 +92,7 @@ async function readBody(
       'empty_source',
       'Choose or enter a source before submitting.',
     );
-  return Buffer.concat(parts, total);
+  return parts.length === 1 ? parts[0] : Buffer.concat(parts, total);
 }
 
 export function createIntakeHandler(

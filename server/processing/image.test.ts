@@ -97,4 +97,27 @@ describe('screenshot processing', () => {
       processImage(pngHeader(0, 10), 'zero.png', caseId, submittedAt),
     ).rejects.toMatchObject({ status: 422, code: 'invalid_image' });
   });
+
+  it('extracts a valid 12 MP screenshot through the bounded OCR raster', async () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000">
+      <rect width="100%" height="100%" fill="#f7f5ee"/>
+      <text x="160" y="220" font-size="92" font-family="Arial" fill="#222">Frontend Engineering Internship</text>
+      <text x="160" y="380" font-size="92" font-family="Arial" fill="#222">Registration payment 1499 within 30 minutes</text>
+    </svg>`;
+    const bytes = await sharp(Buffer.from(svg)).png().toBuffer();
+    const result = await processImage(
+      bytes,
+      'fictional-large.png',
+      caseId,
+      submittedAt,
+    );
+    expect(result.processingStatus).toBe('extracted');
+    expect(result.extractedText).toContain('Frontend Engineering Internship');
+    expect(result.extractedText).toMatch(/1499/);
+    expect(result.extractedText).toMatch(/30 minutes/);
+    expect(result.metadata).toMatchObject({ width: 4000, height: 3000 });
+    expect(result.warnings).toEqual(
+      expect.arrayContaining([expect.stringMatching(/resized/i)]),
+    );
+  }, 20_000);
 });

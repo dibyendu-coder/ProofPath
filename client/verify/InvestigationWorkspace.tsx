@@ -296,9 +296,11 @@ export function InvestigationWorkspace() {
       setError(
         cause instanceof DOMException && cause.name === 'AbortError'
           ? 'Submission cancelled. Your source is still here.'
-          : cause instanceof Error
-            ? cause.message
-            : 'The source could not be prepared. Please try again.',
+          : cause instanceof TypeError
+            ? fileRequestConnectionMessage(sourceType)
+            : cause instanceof Error
+              ? cause.message
+              : 'The source could not be prepared. Please try again.',
       );
       setStage('failed');
     } finally {
@@ -455,4 +457,10 @@ export function InvestigationWorkspace() {
       </div>
     </main>
   );
+}
+
+function fileRequestConnectionMessage(sourceType: SourceType): string {
+  return sourceType === 'image' || sourceType === 'pdf'
+    ? 'The upload connection closed before a response arrived. Check the file size and try again; your selected file is still here.'
+    : 'The intake service could not be reached. Please check the connection and try again.';
 }

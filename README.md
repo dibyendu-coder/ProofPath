@@ -4,7 +4,7 @@
 
 **Before you trust an opportunity, verify it.** ProofPath helps students and job seekers examine an internship, job, scholarship, or recruitment message before acting on it. It turns reviewed source material into an evidence-linked warning-sign report, an interactive relationship graph, and a practical verification plan.
 
-<kbd>React</kbd> <kbd>TypeScript</kbd> <kbd>Vite</kbd> <kbd>Node.js</kbd> <kbd>Groq</kbd> <kbd>Vitest</kbd> · **149 tests passing locally**
+<kbd>React</kbd> <kbd>TypeScript</kbd> <kbd>Vite</kbd> <kbd>Node.js</kbd> <kbd>Groq</kbd> <kbd>Vitest</kbd>
 
 [Product walkthrough](#product-showcase) · [How it works](#how-it-works) · [Architecture](#system-architecture) · [Run locally](#getting-started) · [Limitations](#important-limitations)
 
@@ -202,11 +202,11 @@ npm run build
 npm start
 ```
 
-`npm start` serves the built site and API from one process on `PORT` (default 3000). `GET /api/health` checks the API. Target-host compatibility is **not yet verified**.
+`npm start` serves the built site and API from one process on `PORT` (default 3000). `GET /api/health` checks the API. Bounded target-host intake and Groq checks passed on Embarko; per-request container peak memory remains unmeasured.
 
 ## Engineering quality
 
-The current local suite passes **149 tests across 21 files**. Run the same checks with:
+The current local suite passes **154 tests across 22 files**. Run the same checks with:
 
 ```bash
 npm run typecheck
@@ -219,6 +219,10 @@ npm run build
 Strict TypeScript, Zod contracts, exact quotation checks, bounded source processing, worker isolation, safe JSON errors, and lazy graph, plan, and PDF code keep the implementation reviewable. Tests cover API behavior, source processing, analysis validation, graph and plan behavior, report exports, and UI state. A passing local suite does not establish deployment readiness.
 
 ## Privacy and security
+
+The production deployment is at [proofpath.embarko.app](https://proofpath.embarko.app). Its API and built React application run from the same Node service. See the [deployment guide](docs/deployment.md) for the exact commands, Embarko settings, live checks, resource measurements, and rollback procedure. The live Groq key is stored only in Embarko's environment settings; a local `.env` is never uploaded.
+
+Screenshot uploads accept PNG, JPEG, or WebP up to **5 MB and 12 megapixels**. OCR uses a 1200 px maximum side for ordinary screenshots; very long portraits use up to 1600 px and are processed in sections. The original remains visible for review and correction. OCR can omit the rupee sign or misread amounts and small text, so compare payment amounts and deadlines against the screenshot before analysis.
 
 - The Groq key stays on the server. Uploaded file bytes are processed by the intake service; only confirmed reviewed text is sent for AI analysis.
 - URL retrieval checks destinations and redirects, pins validated DNS addresses, and limits response size and time. Public network access depends on the host.
@@ -241,22 +245,22 @@ scripts/             Local report-generation and PDF-audit helpers
 
 ## Roadmap
 
-| Work                                   | Status           |
-| -------------------------------------- | ---------------- |
-| Foundation and editorial landing page  | Complete locally |
-| Universal intake and source processing | Complete locally |
-| Evidence-linked AI investigation       | Complete locally |
-| Interactive evidence graph             | Complete locally |
-| Intelligent verification assistant     | Complete locally |
-| Privacy-configured report exports      | Complete locally |
-| Production hardening and deployment    | Upcoming         |
-| Final competition polish               | Upcoming         |
+| Work                                   | Status                                     |
+| -------------------------------------- | ------------------------------------------ |
+| Foundation and editorial landing page  | Deployed                                   |
+| Universal intake and source processing | Deployed                                   |
+| Evidence-linked AI investigation       | Deployed; real Groq analysis checked       |
+| Interactive evidence graph             | Deployed                                   |
+| Intelligent verification assistant     | Deployed                                   |
+| Privacy-configured report exports      | Deployed; PDF and JSON downloads checked   |
+| Production hardening and deployment    | Deployed; OCR reliability repair in review |
+| Final competition polish               | Upcoming                                   |
 
 Details and phase numbers are in the [roadmap](docs/roadmap.md).
 
 ## Important limitations
 
-ProofPath highlights warning signs; it does not prove fraud or legitimacy. AI analysis can miss or misinterpret a signal even when retained quotations are exact. Its index is **not a calibrated fraud probability**. OCR can misread text, including currency symbols and digits; scanned image-only PDFs are not extracted. Verification progress records user activity, not authenticity. A report fingerprint is **not** a digital signature. Target-host memory, outbound retrieval, and deployment behavior still need testing.
+ProofPath highlights warning signs; it does not prove fraud or legitimacy. AI analysis can miss or misinterpret a signal even when retained quotations are exact. Its index is **not a calibrated fraud probability**. OCR can misread text, including currency symbols and digits; scanned image-only PDFs are not extracted. Verification progress records user activity, not authenticity. A report fingerprint is **not** a digital signature. The Embarko deployment has passed bounded workflow checks, but exact target-host peak memory and safe headroom during OCR remain unverified.
 
 ## License and author
 

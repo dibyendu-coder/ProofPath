@@ -1,6 +1,7 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { IntakeError } from './intake-validation.js';
+import { trackWorker } from './worker-registry.js';
 
 type WorkerResult =
   | {
@@ -33,6 +34,7 @@ export function extractPdf(
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
   });
+  trackWorker(child);
 
   return new Promise((resolve, reject) => {
     let finished = false;

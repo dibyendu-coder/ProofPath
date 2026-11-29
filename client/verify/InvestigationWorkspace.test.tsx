@@ -570,4 +570,52 @@ describe('investigation workspace', () => {
       screen.queryByRole('heading', { name: /Your source is ready/i }),
     ).toBeNull();
   });
+
+  it('keeps an uploaded screenshot and explains a closed upload connection', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    );
+    render(<InvestigationWorkspace />);
+    await user.click(screen.getByRole('button', { name: /Screenshot/i }));
+    const file = new File(['fictional image'], 'offer.png', {
+      type: 'image/png',
+    });
+    await user.upload(
+      document.querySelector('#source-image') as HTMLInputElement,
+      file,
+    );
+    await user.click(screen.getByRole('button', { name: /Prepare source/i }));
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      expect.stringMatching(
+        /upload connection closed.*selected file is still here/i,
+      ),
+    );
+    expect(screen.getByText('offer.png')).toBeTruthy();
+  });
+
+  it('rejects an oversized screenshot locally before opening a connection', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    render(<InvestigationWorkspace />);
+    await user.click(screen.getByRole('button', { name: /Screenshot/i }));
+    const file = new File(
+      [new Uint8Array(5 * 1024 * 1024 + 1)],
+      'oversize.png',
+      { type: 'image/png' },
+    );
+    await user.upload(
+      document.querySelector('#source-image') as HTMLInputElement,
+      file,
+    );
+    await user.click(screen.getByRole('button', { name: /Prepare source/i }));
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      expect.stringMatching(/5 MB or smaller/i),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
